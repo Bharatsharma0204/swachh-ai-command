@@ -1,0 +1,1371 @@
+﻿<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>SWACHH-AI COMMAND | Predict. Act. Verify. Optimize.</title>
+
+<style>
+:root {
+  --bg: #0a0f1e;
+  --surface: #111827;
+  --card: #1a2234;
+  --border: #2a3a52;
+  --text: #e2e8f0;
+  --muted: #8fa3bc;
+  --accent: #00d4aa;
+  --accent2: #3b82f6;
+  --warn: #f59e0b;
+  --danger: #ef4444;
+  --success: #10b981;
+  --purple: #8b5cf6;
+  --font: -apple-system,"Segoe UI",system-ui,sans-serif;
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+body { background:var(--bg); color:var(--text); font-family:var(--font); font-size:14px; min-height:100vh; }
+a { color:var(--accent2); text-decoration:none; }
+button { cursor:pointer; border:none; font-family:var(--font); }
+input, textarea, select { font-family:var(--font); }
+
+/* ── LAYOUT ── */
+.shell { display:flex; height:100vh; overflow:hidden; }
+.sidebar { width:220px; background:var(--surface); border-right:1px solid var(--border); display:flex; flex-direction:column; flex-shrink:0; }
+.main-content { flex:1; overflow-y:auto; display:flex; flex-direction:column; }
+
+/* ── SIDEBAR ── */
+.sidebar-brand { padding:18px 16px 14px; border-bottom:1px solid var(--border); }
+.brand-title { font-size:15px; font-weight:700; color:var(--accent); letter-spacing:.5px; }
+.brand-sub { font-size:10px; color:var(--muted); margin-top:2px; }
+.sidebar-nav { flex:1; padding:8px 0; overflow-y:auto; }
+.nav-section { padding:8px 16px 4px; font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; }
+.nav-item { display:flex; align-items:center; gap:10px; padding:9px 16px; cursor:pointer; border-radius:0; transition:all .15s; color:var(--muted); font-size:13px; }
+.nav-item:hover { background:rgba(0,212,170,.06); color:var(--text); }
+.nav-item.active { background:rgba(0,212,170,.12); color:var(--accent); border-right:2px solid var(--accent); }
+.nav-item .icon { width:16px; text-align:center; font-size:14px; }
+.sidebar-bottom { padding:12px 16px; border-top:1px solid var(--border); }
+.user-badge { display:flex; align-items:center; gap:8px; }
+.user-avatar { width:30px; height:30px; border-radius:50%; background:var(--accent2); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; color:#fff; flex-shrink:0; }
+.user-name { font-size:12px; font-weight:600; }
+.user-role { font-size:10px; color:var(--muted); }
+
+/* ── TOP BAR ── */
+.topbar { display:flex; align-items:center; justify-content:space-between; padding:12px 24px; border-bottom:1px solid var(--border); background:var(--surface); flex-shrink:0; }
+.topbar-left { display:flex; align-items:center; gap:12px; }
+.page-title { font-size:17px; font-weight:700; }
+.page-sub { font-size:12px; color:var(--muted); }
+.topbar-right { display:flex; align-items:center; gap:10px; }
+.badge { padding:3px 8px; border-radius:12px; font-size:11px; font-weight:600; }
+.badge-danger { background:rgba(239,68,68,.2); color:#f87171; border:1px solid rgba(239,68,68,.3); }
+.badge-warn { background:rgba(245,158,11,.2); color:#fbbf24; border:1px solid rgba(245,158,11,.3); }
+.badge-success { background:rgba(16,185,129,.2); color:#34d399; border:1px solid rgba(16,185,129,.3); }
+.badge-info { background:rgba(59,130,246,.2); color:#60a5fa; border:1px solid rgba(59,130,246,.3); }
+.badge-purple { background:rgba(139,92,246,.2); color:#a78bfa; border:1px solid rgba(139,92,246,.3); }
+
+/* ── PAGE CONTENT ── */
+.page { padding:20px 24px; display:none; }
+.page.active { display:block; }
+
+/* ── KPI CARDS ── */
+.kpi-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(185px,1fr)); gap:14px; margin-bottom:20px; }
+.kpi-card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:16px; position:relative; overflow:hidden; }
+.kpi-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; }
+.kpi-card.accent::before { background:var(--accent); }
+.kpi-card.warn::before { background:var(--warn); }
+.kpi-card.danger::before { background:var(--danger); }
+.kpi-card.info::before { background:var(--accent2); }
+.kpi-card.purple::before { background:var(--purple); }
+.kpi-label { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; margin-bottom:6px; }
+.kpi-value { font-size:26px; font-weight:800; line-height:1; margin-bottom:4px; }
+.kpi-sub { font-size:11px; color:var(--muted); }
+.kpi-trend { font-size:11px; margin-top:6px; }
+.trend-up { color:var(--danger); }
+.trend-down { color:var(--success); }
+.trend-stable { color:var(--muted); }
+
+/* ── GRID LAYOUTS ── */
+.grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; }
+.grid-auto { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; }
+
+/* ── CARDS ── */
+.card { background:var(--card); border:1px solid var(--border); border-radius:10px; }
+.card-header { padding:14px 16px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+.card-title { font-size:13px; font-weight:700; display:flex; align-items:center; gap:8px; }
+.card-body { padding:16px; }
+
+/* ── BUTTONS ── */
+.btn { padding:8px 16px; border-radius:8px; font-size:13px; font-weight:600; transition:all .15s; display:inline-flex; align-items:center; gap:6px; }
+.btn-primary { background:var(--accent); color:#000; }
+.btn-primary:hover { background:#00e6b8; }
+.btn-danger { background:var(--danger); color:#fff; }
+.btn-danger:hover { background:#dc2626; }
+.btn-warn { background:var(--warn); color:#000; }
+.btn-warn:hover { background:#d97706; }
+.btn-ghost { background:rgba(255,255,255,.06); color:var(--text); border:1px solid var(--border); }
+.btn-ghost:hover { background:rgba(255,255,255,.1); }
+.btn-sm { padding:5px 10px; font-size:12px; }
+.btn-approve { background:rgba(16,185,129,.2); color:var(--success); border:1px solid rgba(16,185,129,.4); }
+.btn-approve:hover { background:rgba(16,185,129,.35); }
+.btn-reject { background:rgba(239,68,68,.15); color:#f87171; border:1px solid rgba(239,68,68,.3); }
+.btn-reject:hover { background:rgba(239,68,68,.3); }
+
+/* ── RISK LEVELS ── */
+.risk-badge { padding:3px 8px; border-radius:8px; font-size:11px; font-weight:700; }
+.risk-critical { background:rgba(239,68,68,.25); color:#f87171; border:1px solid rgba(239,68,68,.4); }
+.risk-high { background:rgba(245,158,11,.2); color:#fbbf24; border:1px solid rgba(245,158,11,.35); }
+.risk-medium { background:rgba(59,130,246,.2); color:#60a5fa; border:1px solid rgba(59,130,246,.35); }
+.risk-low { background:rgba(16,185,129,.15); color:#34d399; border:1px solid rgba(16,185,129,.3); }
+
+/* ── PROGRESS BARS ── */
+.progress-bar { background:rgba(255,255,255,.08); border-radius:4px; overflow:hidden; }
+.progress-fill { height:6px; border-radius:4px; transition:width .5s; }
+.fill-accent { background:var(--accent); }
+.fill-warn { background:var(--warn); }
+.fill-danger { background:var(--danger); }
+.fill-info { background:var(--accent2); }
+
+/* ── AGENT ACTIVITY ── */
+.agent-item { display:flex; gap:12px; padding:10px 0; border-bottom:1px solid rgba(255,255,255,.05); }
+.agent-item:last-child { border-bottom:none; }
+.agent-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; margin-top:4px; }
+.dot-active { background:var(--accent); box-shadow:0 0 6px var(--accent); animation:pulse 1.5s infinite; }
+.dot-completed { background:var(--success); }
+.dot-waiting { background:var(--warn); animation:pulse 1.5s infinite; }
+.dot-error { background:var(--danger); }
+.dot-idle { background:var(--muted); }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+.agent-content { flex:1; min-width:0; }
+.agent-name { font-size:12px; font-weight:700; color:var(--accent2); }
+.agent-action { font-size:12px; font-weight:600; color:var(--text); }
+.agent-detail { font-size:11px; color:var(--muted); margin-top:2px; line-height:1.4; }
+.agent-time { font-size:10px; color:var(--muted); flex-shrink:0; }
+
+/* ── COMPLAINT CARD ── */
+.complaint-card { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:14px; margin-bottom:10px; transition:border .15s; }
+.complaint-card:hover { border-color:var(--accent2); }
+.complaint-header { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; margin-bottom:8px; }
+.complaint-ticket { font-size:12px; font-weight:700; color:var(--accent); }
+.complaint-type { font-size:13px; font-weight:600; }
+.complaint-text { font-size:12px; color:var(--muted); margin-bottom:8px; line-height:1.5; }
+.complaint-meta { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.meta-chip { padding:2px 7px; border-radius:6px; font-size:11px; background:rgba(255,255,255,.06); color:var(--muted); }
+.cluster-badge { padding:3px 8px; border-radius:8px; font-size:11px; font-weight:600; background:rgba(245,158,11,.2); color:#fbbf24; border:1px solid rgba(245,158,11,.3); }
+
+/* ── ROUTE CARD ── */
+.route-card { background:var(--card); border:1px solid var(--border); border-radius:10px; margin-bottom:14px; overflow:hidden; }
+.route-header { padding:14px 16px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+.route-meta { display:flex; gap:16px; padding:12px 16px; border-bottom:1px solid var(--border); background:rgba(0,212,170,.04); flex-wrap:wrap; }
+.route-meta-item { display:flex; flex-direction:column; gap:2px; }
+.route-meta-label { font-size:10px; color:var(--muted); text-transform:uppercase; }
+.route-meta-value { font-size:14px; font-weight:700; }
+.route-stops { padding:12px 16px; }
+.route-stop { display:flex; align-items:flex-start; gap:12px; margin-bottom:8px; }
+.stop-seq { width:22px; height:22px; border-radius:50%; background:var(--accent); color:#000; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.stop-seq.priority { background:var(--danger); color:#fff; }
+.stop-info { flex:1; }
+.stop-name { font-size:13px; font-weight:600; }
+.stop-detail { font-size:11px; color:var(--muted); }
+.route-explain { padding:12px 16px; border-top:1px solid var(--border); background:rgba(59,130,246,.04); }
+.explain-label { font-size:10px; color:var(--accent2); text-transform:uppercase; letter-spacing:.5px; margin-bottom:4px; font-weight:700; }
+.explain-text { font-size:12px; color:var(--text); line-height:1.5; }
+
+/* ── HOTSPOT MAP AREA ── */
+.map-placeholder { background:var(--surface); border:1px solid var(--border); border-radius:10px; min-height:320px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; position:relative; overflow:hidden; }
+.map-grid { position:absolute; inset:0; background-image:linear-gradient(rgba(59,130,246,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(59,130,246,.04) 1px,transparent 1px); background-size:30px 30px; }
+.map-pin { position:absolute; cursor:pointer; transform:translate(-50%,-100%); }
+.pin-dot { width:20px; height:20px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; border:2px solid rgba(255,255,255,.3); }
+.pin-critical { background:var(--danger); box-shadow:0 0 12px rgba(239,68,68,.5); animation:pulse 1.2s infinite; }
+.pin-high { background:var(--warn); box-shadow:0 0 8px rgba(245,158,11,.4); }
+.pin-medium { background:var(--accent2); }
+.pin-low { background:var(--success); }
+.pin-label { background:rgba(10,15,30,.9); border:1px solid var(--border); border-radius:6px; padding:4px 8px; font-size:11px; white-space:nowrap; margin-top:4px; }
+
+/* ── ANALYTICS CHARTS (CSS-based) ── */
+.chart-bar-group { display:flex; flex-direction:column; gap:8px; }
+.chart-bar-row { display:flex; align-items:center; gap:10px; }
+.chart-bar-label { font-size:12px; color:var(--muted); width:120px; flex-shrink:0; text-overflow:ellipsis; overflow:hidden; white-space:nowrap; }
+.chart-bar-track { flex:1; background:rgba(255,255,255,.06); border-radius:4px; height:12px; }
+.chart-bar-fill { height:100%; border-radius:4px; }
+.chart-bar-value { font-size:12px; font-weight:700; width:45px; text-align:right; flex-shrink:0; }
+.sparkline { display:flex; align-items:flex-end; gap:2px; height:40px; }
+.spark-bar { flex:1; border-radius:2px 2px 0 0; min-height:2px; }
+
+/* ── INSIGHT PANEL ── */
+.insight-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.insight-box { background:rgba(255,255,255,.03); border:1px solid var(--border); border-radius:8px; padding:12px; }
+.insight-q { font-size:11px; color:var(--accent2); font-weight:700; text-transform:uppercase; letter-spacing:.5px; margin-bottom:6px; }
+.insight-a { font-size:13px; color:var(--text); line-height:1.6; }
+
+/* ── CITIZEN PORTAL ── */
+.citizen-shell { max-width:480px; margin:0 auto; padding:20px 16px; }
+.citizen-card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:24px; }
+.citizen-title { font-size:22px; font-weight:800; color:var(--accent); text-align:center; margin-bottom:4px; }
+.citizen-sub { font-size:13px; color:var(--muted); text-align:center; margin-bottom:20px; }
+.lang-switcher { display:flex; gap:8px; justify-content:center; margin-bottom:16px; }
+.lang-btn { padding:6px 14px; border-radius:20px; font-size:12px; font-weight:600; border:1px solid var(--border); background:transparent; color:var(--muted); transition:all .15s; }
+.lang-btn.active { background:var(--accent); color:#000; border-color:var(--accent); }
+.form-group { margin-bottom:14px; }
+.form-label { display:block; font-size:12px; color:var(--muted); margin-bottom:6px; font-weight:600; }
+.form-control { width:100%; padding:10px 12px; background:rgba(255,255,255,.05); border:1px solid var(--border); border-radius:8px; color:var(--text); font-size:13px; transition:border .15s; }
+.form-control:focus { outline:none; border-color:var(--accent2); }
+textarea.form-control { resize:vertical; min-height:90px; }
+.complaint-types { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:14px; }
+.ctype-btn { padding:8px; border-radius:8px; background:rgba(255,255,255,.04); border:1px solid var(--border); color:var(--muted); font-size:11px; text-align:center; transition:all .15s; }
+.ctype-btn:hover, .ctype-btn.selected { background:rgba(0,212,170,.1); border-color:var(--accent); color:var(--accent); }
+.ticket-result { background:rgba(16,185,129,.08); border:1px solid rgba(16,185,129,.3); border-radius:10px; padding:16px; text-align:center; margin-top:16px; }
+.ticket-id { font-size:20px; font-weight:800; color:var(--success); letter-spacing:1px; }
+.ticket-msg { font-size:13px; color:var(--text); margin-top:8px; line-height:1.5; }
+
+/* ── WHAT-IF ── */
+.whatif-slider { display:flex; flex-direction:column; gap:14px; }
+.slider-row { display:flex; flex-direction:column; gap:6px; }
+.slider-header { display:flex; justify-content:space-between; align-items:center; }
+.slider-label { font-size:12px; color:var(--muted); font-weight:600; }
+.slider-value { font-size:14px; font-weight:800; color:var(--accent); }
+input[type=range] { width:100%; accent-color:var(--accent); }
+.whatif-result { background:rgba(59,130,246,.05); border:1px solid rgba(59,130,246,.2); border-radius:10px; padding:14px; margin-top:14px; }
+.whatif-impact-row { display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid rgba(255,255,255,.04); }
+.whatif-impact-row:last-child { border-bottom:none; }
+.impact-label { font-size:12px; color:var(--muted); }
+.impact-value { font-size:13px; font-weight:700; }
+.impact-positive { color:var(--success); }
+.impact-negative { color:var(--danger); }
+.impact-warn { color:var(--warn); }
+
+/* ── INCIDENT CARD ── */
+.incident-card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:16px; margin-bottom:12px; }
+.incident-header { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; margin-bottom:10px; }
+.incident-title { font-size:13px; font-weight:700; }
+.incident-body { font-size:12px; color:var(--muted); margin-bottom:10px; line-height:1.5; }
+.incident-actions { display:flex; gap:8px; flex-wrap:wrap; }
+.ai-rec { background:rgba(0,212,170,.05); border:1px solid rgba(0,212,170,.15); border-radius:8px; padding:10px 12px; margin:10px 0; }
+.ai-rec-label { font-size:10px; color:var(--accent); font-weight:700; text-transform:uppercase; letter-spacing:.5px; margin-bottom:4px; }
+.ai-rec-text { font-size:12px; color:var(--text); line-height:1.5; }
+.why-ai-btn { padding:4px 10px; font-size:11px; background:rgba(139,92,246,.15); color:#a78bfa; border:1px solid rgba(139,92,246,.3); border-radius:6px; cursor:pointer; }
+
+/* ── WARD CARD ── */
+.ward-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:14px; }
+.ward-card { background:var(--card); border:1px solid var(--border); border-radius:10px; overflow:hidden; cursor:pointer; transition:all .15s; }
+.ward-card:hover { border-color:var(--accent2); transform:translateY(-1px); }
+.ward-card-header { padding:14px 16px 10px; border-bottom:1px solid var(--border); }
+.ward-name { font-size:14px; font-weight:700; }
+.ward-score { font-size:26px; font-weight:800; }
+.ward-score-label { font-size:11px; color:var(--muted); }
+.ward-stats { padding:10px 16px; display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.ward-stat { display:flex; flex-direction:column; gap:2px; }
+.ward-stat-label { font-size:10px; color:var(--muted); }
+.ward-stat-value { font-size:13px; font-weight:700; }
+.ward-sparkline { padding:8px 16px 12px; }
+
+/* ── CIRCULAR ECONOMY ── */
+.ce-compare { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px; }
+.ce-box { background:rgba(255,255,255,.03); border:1px solid var(--border); border-radius:8px; padding:12px; }
+.ce-box-title { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; margin-bottom:8px; }
+.ce-metric { display:flex; justify-content:space-between; align-items:center; padding:4px 0; font-size:12px; }
+.ce-metric-value { font-weight:700; }
+
+/* ── COMPLIANCE NUDGE ── */
+.nudge-card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:16px; margin-bottom:10px; }
+.nudge-lang { font-size:11px; color:var(--accent); text-transform:uppercase; font-weight:700; letter-spacing:.5px; margin-bottom:6px; }
+.nudge-text { font-size:13px; color:var(--text); line-height:1.7; white-space:pre-line; }
+
+/* ── MODAL ── */
+.modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.7); z-index:100; display:none; align-items:center; justify-content:center; }
+.modal-overlay.open { display:flex; }
+.modal { background:var(--card); border:1px solid var(--border); border-radius:14px; width:90%; max-width:520px; max-height:80vh; overflow-y:auto; padding:24px; }
+.modal-title { font-size:16px; font-weight:800; margin-bottom:16px; }
+.modal-close { float:right; background:none; color:var(--muted); font-size:18px; cursor:pointer; }
+.rationale-section { margin-bottom:12px; }
+.rationale-label { font-size:11px; color:var(--accent2); font-weight:700; text-transform:uppercase; letter-spacing:.5px; margin-bottom:4px; }
+.rationale-list { list-style:none; }
+.rationale-list li { font-size:12px; color:var(--text); padding:3px 0; padding-left:14px; position:relative; }
+.rationale-list li::before { content:"▸"; position:absolute; left:0; color:var(--accent); }
+.confidence-bar { display:flex; align-items:center; gap:10px; margin-top:8px; }
+.conf-label { font-size:12px; color:var(--muted); }
+.conf-pct { font-size:16px; font-weight:800; color:var(--accent); }
+
+/* ── DEMO SCENARIO PANEL ── */
+.demo-flow { display:flex; flex-direction:column; gap:0; }
+.demo-step { display:flex; gap:12px; padding:8px 0; }
+.step-connector { display:flex; flex-direction:column; align-items:center; flex-shrink:0; }
+.step-dot { width:14px; height:14px; border-radius:50%; flex-shrink:0; }
+.step-dot.done { background:var(--success); }
+.step-dot.active { background:var(--accent); animation:pulse 1.2s infinite; }
+.step-dot.pending { background:rgba(255,255,255,.15); }
+.step-line { width:2px; flex:1; background:var(--border); margin:2px 0; min-height:16px; }
+.step-content { flex:1; padding-bottom:6px; }
+.step-title { font-size:13px; font-weight:700; }
+.step-detail { font-size:12px; color:var(--muted); margin-top:2px; }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width:5px; height:5px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--border); border-radius:3px; }
+
+/* ── RESPONSIVE ── */
+@media (max-width:768px) {
+  .sidebar { display:none; }
+  .grid-2,.grid-3 { grid-template-columns:1fr; }
+  .insight-grid { grid-template-columns:1fr; }
+  .ce-compare { grid-template-columns:1fr; }
+}
+
+/* ── ALERTS STRIP ── */
+.alert-strip { display:flex; align-items:center; gap:10px; padding:8px 16px; background:rgba(239,68,68,.1); border-bottom:1px solid rgba(239,68,68,.2); font-size:12px; }
+.alert-dot { width:8px; height:8px; border-radius:50%; background:var(--danger); animation:pulse 1s infinite; flex-shrink:0; }
+.alert-text { flex:1; color:var(--text); }
+.alert-dismiss { background:none; color:var(--muted); font-size:14px; padding:0 4px; }
+</style>
+
+</head>
+<body>
+<div class="shell">
+
+<!-- ═══════════════ SIDEBAR ═══════════════ -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-title">♻ SWACHH-AI</div>
+    <div class="brand-sub">COMMAND CENTER v1.0</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Command Center</div>
+    <div class="nav-item active" onclick="showPage('dashboard')"><span class="icon">📊</span>Dashboard</div>
+    <div class="nav-item" onclick="showPage('incidents')"><span class="icon">🚨</span>Incidents<span id="nav-pending" class="badge badge-danger" style="margin-left:auto;font-size:10px;display:none">2</span></div>
+    <div class="nav-item" onclick="showPage('agents')"><span class="icon">🤖</span>AI Agents</div>
+
+    <div class="nav-section">Operations</div>
+    <div class="nav-item" onclick="showPage('routes')"><span class="icon">🗺️</span>Route Optimizer</div>
+    <div class="nav-item" onclick="showPage('hotspots')"><span class="icon">🔮</span>Hotspot Predictor</div>
+    <div class="nav-item" onclick="showPage('compliance')"><span class="icon">♻️</span>Compliance</div>
+    <div class="nav-item" onclick="showPage('whatif')"><span class="icon">⚡</span>What-If Sim</div>
+
+    <div class="nav-section">Analytics</div>
+    <div class="nav-item" onclick="showPage('wards')"><span class="icon">🏘️</span>Ward Analytics</div>
+    <div class="nav-item" onclick="showPage('circular')"><span class="icon">🌿</span>Circular Economy</div>
+    <div class="nav-item" onclick="showPage('complaints')"><span class="icon">📨</span>Grievances</div>
+
+    <div class="nav-section">Portals</div>
+    <div class="nav-item" onclick="showPage('citizen')"><span class="icon">👤</span>Citizen Portal</div>
+    <div class="nav-item" onclick="showPage('supervisor')"><span class="icon">🚛</span>Supervisor</div>
+    <div class="nav-item" onclick="showPage('demo')"><span class="icon">🎬</span>Hero Demo</div>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="user-badge">
+      <div class="user-avatar">PS</div>
+      <div>
+        <div class="user-name">Priya Sharma</div>
+        <div class="user-role">Ward Officer — Ward 7,12</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ═══════════════ MAIN ═══════════════ -->
+<div class="main-content">
+
+  <!-- ALERT STRIP -->
+  <div class="alert-strip" id="alertStrip">
+    <div class="alert-dot"></div>
+    <div class="alert-text">⚠️ <strong>CRITICAL:</strong> Bapunagar Market bin overflowing — 3 complaints clustered. Pending officer approval. &nbsp;|&nbsp; Ward 7 segregation compliance: 49.2% (↓11%) &nbsp;|&nbsp; 2 SLA deadlines in 1 hour</div>
+    <button class="alert-dismiss" onclick="document.getElementById('alertStrip').style.display='none'">✕</button>
+  </div>
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <div>
+        <div class="page-title" id="pageTitle">Command Dashboard</div>
+        <div class="page-sub" id="pageSub">Ahmedabad Municipal Corporation — AI Waste Management</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="badge badge-danger">2 Critical</span>
+      <span class="badge badge-warn">3 Pending Approval</span>
+      <span class="badge badge-success">7 Agents Active</span>
+      <button class="btn btn-primary btn-sm" onclick="runHeroDemo()">▶ Demo</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       PAGE: DASHBOARD
+  ══════════════════════════════════════ -->
+  <div class="page active" id="page-dashboard">
+    <div class="kpi-grid">
+      <div class="kpi-card danger">
+        <div class="kpi-label">Waste Collected Today</div>
+        <div class="kpi-value" style="color:#f87171">22,340</div>
+        <div class="kpi-sub">kg across 7 wards</div>
+        <div class="kpi-trend trend-up">↑ 12% vs yesterday</div>
+      </div>
+      <div class="kpi-card warn">
+        <div class="kpi-label">Avg Segregation Compliance</div>
+        <div class="kpi-value" style="color:#fbbf24">63.4<span style="font-size:16px">%</span></div>
+        <div class="kpi-sub">Target: 80%</div>
+        <div class="kpi-trend trend-up">↓ 4.2% this week</div>
+      </div>
+      <div class="kpi-card danger">
+        <div class="kpi-label">Active Hotspots</div>
+        <div class="kpi-value" style="color:#f87171">3</div>
+        <div class="kpi-sub">Critical: 1 | High: 2</div>
+        <div class="kpi-trend trend-up">↑ 2 new today</div>
+      </div>
+      <div class="kpi-card accent">
+        <div class="kpi-label">Route Efficiency</div>
+        <div class="kpi-value" style="color:#00d4aa">78.2<span style="font-size:16px">%</span></div>
+        <div class="kpi-sub">AI optimized routes</div>
+        <div class="kpi-trend trend-down">↑ 18% vs manual</div>
+      </div>
+      <div class="kpi-card warn">
+        <div class="kpi-label">Open Grievances</div>
+        <div class="kpi-value" style="color:#fbbf24">12</div>
+        <div class="kpi-sub">3 pending approval</div>
+        <div class="kpi-trend trend-up">↑ 5 in last 2h</div>
+      </div>
+      <div class="kpi-card info">
+        <div class="kpi-label">Vehicles Active</div>
+        <div class="kpi-value" style="color:#60a5fa">7<span style="font-size:16px">/8</span></div>
+        <div class="kpi-sub">1 in maintenance</div>
+        <div class="kpi-trend trend-stable">→ Normal</div>
+      </div>
+      <div class="kpi-card purple">
+        <div class="kpi-label">Recycling Rate</div>
+        <div class="kpi-value" style="color:#a78bfa">18.3<span style="font-size:16px">%</span></div>
+        <div class="kpi-sub">Potential: 42%</div>
+        <div class="kpi-trend trend-stable">→ Stable</div>
+      </div>
+      <div class="kpi-card accent">
+        <div class="kpi-label">Resolved Today</div>
+        <div class="kpi-value" style="color:#00d4aa">24</div>
+        <div class="kpi-sub">Avg 3.8h resolution</div>
+        <div class="kpi-trend trend-down">↓ 40% vs manual</div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:16px">
+      <!-- WARD STATUS -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🏘️ Ward Status Overview</div>
+          <button class="btn btn-ghost btn-sm" onclick="showPage('wards')">View All</button>
+        </div>
+        <div class="card-body">
+          <div class="chart-bar-group" id="wardComplianceChart"></div>
+        </div>
+      </div>
+
+      <!-- AGENT ACTIVITY -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🤖 Live Agent Activity</div>
+          <span class="badge badge-success">7 Active</span>
+        </div>
+        <div class="card-body" id="agentActivityFeed" style="max-height:280px;overflow-y:auto"></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- PENDING APPROVALS -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🟡 Pending Human Approval</div>
+          <span class="badge badge-warn" id="pendingCount">3 Pending</span>
+        </div>
+        <div class="card-body" id="pendingApprovalsList"></div>
+      </div>
+
+      <!-- HOTSPOT SUMMARY -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🔮 Predicted Hotspots</div>
+          <button class="btn btn-ghost btn-sm" onclick="showPage('hotspots')">Full Map</button>
+        </div>
+        <div class="card-body" id="hotspotSummaryList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       PAGE: INCIDENTS
+  ══════════════════════════════════════ -->
+  <div class="page" id="page-incidents">
+    <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap">
+      <button class="btn btn-ghost btn-sm active" onclick="filterIncidents('all',this)">All</button>
+      <button class="btn btn-ghost btn-sm" onclick="filterIncidents('pending_approval',this)">Pending Approval</button>
+      <button class="btn btn-ghost btn-sm" onclick="filterIncidents('approved',this)">Approved</button>
+      <button class="btn btn-ghost btn-sm" onclick="filterIncidents('completed',this)">Resolved</button>
+    </div>
+    <div id="incidentsList"></div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       PAGE: AI AGENTS
+  ══════════════════════════════════════ -->
+  <div class="page" id="page-agents">
+    <div class="grid-2" style="margin-bottom:16px">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🤖 Agent Status Console</div>
+          <button class="btn btn-primary btn-sm" onclick="refreshAgents()">↻ Refresh</button>
+        </div>
+        <div class="card-body" id="agentStatusGrid"></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📋 Activity Stream (Live)</div>
+          <span class="badge badge-success">Live</span>
+        </div>
+        <div class="card-body" id="agentFullStream" style="max-height:380px;overflow-y:auto"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       PAGE: ROUTE OPTIMIZER
+  ══════════════════════════════════════ -->
+  <div class="page" id="page-routes">
+    <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center">
+      <select class="form-control" style="width:auto" id="routeWardSelect" onchange="loadRoutes()">
+        <option value="ward_07">Ward 7 - Bapunagar</option>
+        <option value="ward_12">Ward 12 - Gomtipur</option>
+        <option value="ward_05">Ward 5 - Naranpura</option>
+      </select>
+      <select class="form-control" style="width:auto" id="routeShift">
+        <option value="morning">Morning Shift</option>
+        <option value="afternoon">Afternoon Shift</option>
+      </select>
+      <button class="btn btn-primary btn-sm" onclick="loadRoutes()">⚡ Optimize Routes</button>
+      <span class="badge badge-success" id="routeEffBadge"></span>
+    </div>
+    <div id="routesList"></div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       PAGE: HOTSPOT PREDICTOR
+  ══════════════════════════════════════ -->
+  <div class="page" id="page-hotspots">
+    <div class="grid-2" style="margin-bottom:16px">
+      <div>
+        <div class="map-placeholder" id="hotspotMap">
+          <div class="map-grid"></div>
+          <!-- pins injected by JS -->
+          <div style="position:relative;z-index:1;text-align:center;color:var(--muted)">
+            <div style="font-size:28px">🗺️</div>
+            <div style="font-size:13px;margin-top:4px">Ward Map — Ahmedabad</div>
+            <div style="font-size:11px;margin-top:2px">Hotspot pins loading...</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:10px;font-size:11px;color:var(--muted)">
+          <span><span style="color:var(--danger)">●</span> Critical</span>
+          <span><span style="color:var(--warn)">●</span> High</span>
+          <span><span style="color:var(--accent2)">●</span> Medium</span>
+          <span><span style="color:var(--success)">●</span> Low</span>
+        </div>
+      </div>
+      <div id="hotspotDetailList"></div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       PAGE: COMPLIANCE
+  ══════════════════════════════════════ -->
+  <div class="page" id="page-compliance">
+    <div class="grid-2" style="margin-bottom:16px">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📊 Ward Compliance Scores</div>
+        </div>
+        <div class="card-body">
+          <div class="chart-bar-group" id="complianceChart"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">💬 Multilingual Nudges</div>
+          <button class="btn btn-primary btn-sm" onclick="generateNudges()">Generate</button>
+        </div>
+        <div class="card-body" id="nudgesList">
+          <div style="color:var(--muted);font-size:12px">Click "Generate" to create AI nudges for Ward 7</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">♻️ Waste Type Breakdown — All Wards</div>
+      </div>
+      <div class="card-body" id="wasteBreakdown"></div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       PAGE: WHAT-IF SIM
+  ══════════════════════════════════════ -->
+  <div class="page" id="page-whatif">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">⚡ What-If Scenario Builder</div>
+          <span class="badge badge-purple">DEMO SIMULATION</span>
+        </div>
+        <div class="card-body">
+          <div class="form-group">
+            <label class="form-label">Ward</label>
+            <select class="form-control" id="wiWard">
+              <option value="ward_07">Ward 7 - Bapunagar (High Stress)</option>
+              <option value="ward_12">Ward 12 - Gomtipur</option>
+              <option value="ward_05">Ward 5 - Naranpura</option>
+            </select>
+          </div>
+          <div class="whatif-slider">
+            <div class="slider-row">
+              <div class="slider-header">
+                <span class="slider-label">🗑️ Waste Volume Change</span>
+                <span class="slider-value" id="wiWasteVal">+0%</span>
+              </div>
+              <input type="range" min="-30" max="60" value="0" id="wiWaste" oninput="updateWhatIf()">
+            </div>
+            <div class="slider-row">
+              <div class="slider-header">
+                <span class="slider-label">🚛 Vehicles Available</span>
+                <span class="slider-value" id="wiVehiclesVal">8</span>
+              </div>
+              <input type="range" min="2" max="12" value="8" id="wiVehicles" oninput="updateWhatIf()">
+            </div>
+            <div class="slider-row">
+              <div class="slider-header">
+                <span class="slider-label">⏱️ Collection Delay (hours)</span>
+                <span class="slider-value" id="wiDelayVal">0h</span>
+              </div>
+              <input type="range" min="0" max="12" value="0" step="0.5" id="wiDelay" oninput="updateWhatIf()">
+            </div>
+            <div class="slider-row">
+              <div class="slider-header">
+                <span class="slider-label">♻️ Segregation Rate</span>
+                <span class="slider-value" id="wiSegVal">63%</span>
+              </div>
+              <input type="range" min="20" max="95" value="63" id="wiSeg" oninput="updateWhatIf()">
+            </div>
+          </div>
+          <button class="btn btn-primary" style="width:100%;margin-top:16px" onclick="runWhatIf()">⚡ Run Simulation</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📈 Simulation Results</div>
+        </div>
+        <div class="card-body" id="whatifResults">
+          <div style="color:var(--muted);font-size:13px;text-align:center;padding:40px 0">
+            Configure scenario on the left and click "Run Simulation"
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       PAGE: WARD ANALYTICS
+  ══════════════════════════════════════ -->
+  <div class="page" id="page-wards">
+    <div class="grid-2" style="margin-bottom:16px">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🏘️ Ward Performance</div>
+        </div>
+        <div class="card-body">
+          <div class="ward-grid" id="wardCardsGrid"></div>
+        </div>
+      </div>
+      <div class="card" id="wardDetailPanel">
+        <div class="card-header">
+          <div class="card-title">📊 Ward 7 — Detailed Analysis</div>
+        </div>
+        <div class="card-body" id="wardDetailBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       PAGE: CIRCULAR ECONOMY
+  ══════════════════════════════════════ -->
+  <div class="page" id="page-circular">
+    <div style="margin-bottom:10px">
+      <span class="badge badge-purple">DEMO SIMULATION — All figures are estimates</span>
+    </div>
+    <div id="circularContent"></div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       PAGE: COMPLAINTS
+  ══════════════════════════════════════ -->
+  <div class="page" id="page-complaints">
+    <div class="grid-2" style="margin-bottom:16px">
+      <div>
+        <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+          <button class="btn btn-ghost btn-sm" onclick="filterComplaints('all',this)">All</button>
+          <button class="btn btn-ghost btn-sm" onclick="filterComplaints('open',this)">Open</button>
+          <button class="btn btn-ghost btn-sm" onclick="filterComplaints('clustered',this)">Clustered</button>
+          <button class="btn btn-ghost btn-sm" onclick="filterComplaints('resolved',this)">Resolved</button>
+        </div>
+        <div id="complaintsList"></div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:14px">
+          <div class="card-header">
+            <div class="card-title">🔗 Complaint Clusters</div>
+            <span class="badge badge-warn">Duplicate Detection Active</span>
+          </div>
+          <div class="card-body" id="clustersList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       PAGE: CITIZEN PORTAL
+  ══════════════════════════════════════ -->
+  <div class="page" id="page-citizen">
+    <div class="citizen-shell">
+      <div class="citizen-card">
+        <div class="citizen-title">♻ SWACHH-AI</div>
+        <div class="citizen-sub">Report a waste issue in your area<br>
+          <span style="font-size:11px;color:var(--muted)">કચરા અંગે ફરિયાદ નોંધો · कचरे की शिकायत करें</span>
+        </div>
+
+        <div class="lang-switcher">
+          <button class="lang-btn active" onclick="setLang('en',this)">English</button>
+          <button class="lang-btn" onclick="setLang('gu',this)">ગુજરાતી</button>
+          <button class="lang-btn" onclick="setLang('hi',this)">हिंदी</button>
+        </div>
+
+        <div class="complaint-types" id="complaintTypeGrid"></div>
+
+        <div class="form-group">
+          <label class="form-label" id="lblDesc">Describe your issue</label>
+          <textarea class="form-control" id="citizenText" placeholder="Describe the problem in your language..." rows="4"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label" id="lblLoc">Your Location / Area</label>
+          <input class="form-control" id="citizenLocation" placeholder="e.g. Shiv Shakti Society, Ward 7" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" id="lblPhone">Phone (optional)</label>
+          <input class="form-control" id="citizenPhone" placeholder="9876543210" />
+        </div>
+        <button class="btn btn-primary" style="width:100%" onclick="submitGrievance()">📨 Submit Complaint</button>
+
+        <div id="ticketResult" style="display:none" class="ticket-result">
+          <div class="ticket-id" id="ticketIdDisplay"></div>
+          <div class="ticket-msg" id="ticketMsgDisplay"></div>
+          <button class="btn btn-ghost btn-sm" style="margin-top:12px" onclick="document.getElementById('ticketResult').style.display='none'">Submit Another</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <div class="card-header">
+          <div class="card-title">🔍 Track Your Complaint</div>
+        </div>
+        <div class="card-body">
+          <div style="display:flex;gap:8px">
+            <input class="form-control" id="trackTicketId" placeholder="Enter ticket ID e.g. TKT-2024-0001" />
+            <button class="btn btn-ghost" onclick="trackTicket()">Track</button>
+          </div>
+          <div id="trackResult" style="margin-top:12px"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       PAGE: SUPERVISOR
+  ══════════════════════════════════════ -->
+  <div class="page" id="page-supervisor">
+    <div class="kpi-grid">
+      <div class="kpi-card accent">
+        <div class="kpi-label">Active Vehicles</div>
+        <div class="kpi-value" style="color:var(--accent)">7</div>
+        <div class="kpi-sub">of 8 deployed</div>
+      </div>
+      <div class="kpi-card warn">
+        <div class="kpi-label">On Route</div>
+        <div class="kpi-value" style="color:#fbbf24">3</div>
+        <div class="kpi-sub">Collection in progress</div>
+      </div>
+      <div class="kpi-card danger">
+        <div class="kpi-label">Overflowing Bins</div>
+        <div class="kpi-value" style="color:#f87171">2</div>
+        <div class="kpi-sub">Immediate attention</div>
+      </div>
+      <div class="kpi-card info">
+        <div class="kpi-label">Collections Today</div>
+        <div class="kpi-value" style="color:#60a5fa">387</div>
+        <div class="kpi-sub">of ~420 planned</div>
+      </div>
+    </div>
+    <div id="vehicleStatusList"></div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       PAGE: HERO DEMO SCENARIO
+  ══════════════════════════════════════ -->
+  <div class="page" id="page-demo">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🎬 Hero Demo: Ward 7 Emergency Scenario</div>
+          <button class="btn btn-primary btn-sm" onclick="runHeroDemo()" id="demoBtn">▶ Run Demo</button>
+        </div>
+        <div class="card-body">
+          <div style="color:var(--muted);font-size:12px;margin-bottom:16px">
+            This demo runs the complete OBSERVE → REASON → ACT → VERIFY cycle for Ward 7 Bapunagar.
+            Watch all 7 agents collaborate in real-time.
+          </div>
+          <div class="demo-flow" id="demoFlow"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📈 Impact Comparison</div>
+          <span class="badge badge-purple">Demo Simulation</span>
+        </div>
+        <div class="card-body" id="impactComparison"></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end main-content -->
+</div><!-- end shell -->
+
+<!-- ══════════ MODALS ══════════ -->
+<div class="modal-overlay" id="whyAiModal">
+  <div class="modal">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <div class="modal-title">🧠 Why Did AI Recommend This?</div>
+      <button class="modal-close" onclick="closeModal('whyAiModal')">✕</button>
+    </div>
+    <div id="whyAiContent"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="approvalModal">
+  <div class="modal">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <div class="modal-title" id="approvalModalTitle">Approve Action</div>
+      <button class="modal-close" onclick="closeModal('approvalModal')">✕</button>
+    </div>
+    <div id="approvalModalContent"></div>
+    <div style="display:flex;gap:10px;margin-top:20px">
+      <button class="btn btn-approve" style="flex:1" onclick="doApproval('approve')">✓ Approve</button>
+      <button class="btn btn-reject" style="flex:1" onclick="doApproval('reject')">✗ Reject</button>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('approvalModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// SWACHH-AI COMMAND — Frontend Application Logic v1.0
+// ═══════════════════════════════════════════════════════════
+
+const API_BASE = 'http://localhost:8000';
+let currentLang = 'en';
+let currentWardDetail = 'ward_07';
+let currentApprovalIncident = null;
+
+// ── PAGE NAVIGATION ──
+function showPage(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const page = document.getElementById('page-' + pageId);
+  if (page) page.classList.add('active');
+  const nav = document.querySelector('[onclick="showPage(\'' + pageId + '\')"]');
+  if (nav) nav.classList.add('active');
+  const titles = {dashboard:'Command Dashboard',incidents:'Incident Management',agents:'AI Agent Console',routes:'Route Optimization',hotspots:'Hotspot Predictor',compliance:'Segregation Compliance',whatif:'What-If Simulator',wards:'Ward Analytics',circular:'Circular Economy',complaints:'Citizen Grievances',citizen:'Citizen Portal',supervisor:'Collection Supervisor',demo:'Hero Demo Scenario'};
+  document.getElementById('pageTitle').textContent = titles[pageId] || 'SWACHH-AI';
+  if (pageId==='dashboard') loadDashboard();
+  else if (pageId==='incidents') loadIncidents();
+  else if (pageId==='agents') loadAgents();
+  else if (pageId==='routes') loadRoutes();
+  else if (pageId==='hotspots') loadHotspots();
+  else if (pageId==='compliance') loadCompliance();
+  else if (pageId==='wards') loadWards();
+  else if (pageId==='circular') loadCircular();
+  else if (pageId==='complaints') loadComplaints();
+  else if (pageId==='supervisor') loadSupervisor();
+  else if (pageId==='demo') loadDemo();
+  else if (pageId==='citizen') initCitizenPortal();
+}
+
+// ── API ──
+async function api(endpoint, options) {
+  const opts = options || {};
+  const headers = {'Content-Type': 'application/json'};
+  try {
+    const res = await fetch(API_BASE + endpoint, Object.assign({}, opts, {headers}));
+    if (res.ok) return await res.json();
+    throw new Error('HTTP ' + res.status);
+  } catch(e) { return mockResponse(endpoint, opts.method || 'GET'); }
+}
+function mockResponse(ep, method) {
+  if (ep.includes('/hotspots')) return {predictions: mockHotspots(), summary:{total_hotspots:3,critical_count:1,high_count:2}};
+  if (ep.includes('/incidents/pending')) return {pending: mockIncidents().filter(i=>i.status==='pending_approval')};
+  if (ep.includes('/incidents')) return {incidents: mockIncidents()};
+  if (ep.includes('/agents/activity')) return {activities: mockAgentActivity()};
+  if (ep.includes('/agents/status')) return {agents: mockAgentStatus()};
+  if (ep.includes('/routes/optimize')) return {routes: mockRoutes(), count:1};
+  if (ep.includes('/compliance/scores')) return {scores: mockComplianceScores()};
+  if (ep.includes('/analytics/wards')) return {wards: mockWardAnalytics()};
+  if (ep.includes('/analytics/') && ep.includes('/insights')) return {what_happened:'Ward 7 compliance dropped 11% in 7 days. Missed collections +133%. 2 critical hotspots active.',why:'Weekend market surge +32% waste. VEH-02 route gap skipped 2 stops. Low compliance in Shiv Shakti (41%).',recommendation:'Emergency collection at Bapunagar Market. Deploy compliance officer. Send multilingual nudges to 18,600 residents.',do_nothing_impact:'Overflow persists 12+ hours. Compliance falls to ~42%. 3 more overflow incidents expected tomorrow.'};
+  if (ep.includes('/analytics/')) return mockWardAnalytics()[0];
+  if (ep.includes('/circular/')) return mockCircularReport();
+  if (ep.includes('/grievance/clusters')) return {clusters: mockClusters()};
+  if (ep.includes('/grievance/complaints')) return {complaints: mockComplaints()};
+  if (ep.includes('/grievance/submit') && method==='POST') return {success:true,ticket_id:'TKT-2024-0099',complaint_type:'overflowing_bin',detected_language:'gu',urgency:4,priority:4,department:'Solid Waste Collection',sla_hours:2,confirmation_message:'આપની ફરિયાદ નોંધવામાં આવી છે. ટિકિટ ID: TKT-2024-0099. 2 કલાકમાં ઉકેલ. 📞 1800-SWACHH'};
+  if (ep.includes('/simulation/whatif') && method==='POST') return mockWhatIfResult();
+  if (ep.includes('/grievance/ticket/')) return mockComplaints()[0];
+  return {};
+}
+function timeAgo(ts) {
+  const d = Math.floor((Date.now()-new Date(ts))/1000);
+  if(d<60) return 'just now'; if(d<3600) return Math.floor(d/60)+'m ago';
+  if(d<86400) return Math.floor(d/3600)+'h ago'; return Math.floor(d/86400)+'d ago';
+}
+
+// ── DASHBOARD ──
+async function loadDashboard() {
+  loadWardComplianceChart(); loadAgentActivityFeed(); loadPendingApprovals(); loadHotspotSummary();
+}
+async function loadWardComplianceChart() {
+  const d = await api('/api/compliance/scores');
+  const scores = d.scores || mockComplianceScores();
+  document.getElementById('wardComplianceChart').innerHTML = scores.map(s=>`
+    <div class="chart-bar-row">
+      <div class="chart-bar-label">${s.ward_name.split('-')[0].trim()}</div>
+      <div class="chart-bar-track"><div class="chart-bar-fill fill-${s.level==='critical'?'danger':s.level==='low'?'warn':s.level==='high'?'accent':'info'}" style="width:${s.score}%"></div></div>
+      <div class="chart-bar-value">${s.score.toFixed(1)}%</div>
+    </div>`).join('');
+}
+async function loadAgentActivityFeed() {
+  const d = await api('/api/agents/activity?limit=5');
+  const acts = d.activities || mockAgentActivity().slice(0,5);
+  document.getElementById('agentActivityFeed').innerHTML = acts.map(a=>`
+    <div class="agent-item">
+      <div class="agent-dot dot-${a.status}"></div>
+      <div class="agent-content"><div class="agent-name">${a.agent_name}</div><div class="agent-action">${a.action}</div><div class="agent-detail">${a.detail}</div></div>
+      <div class="agent-time">${timeAgo(a.timestamp)}</div>
+    </div>`).join('');
+}
+async function loadPendingApprovals() {
+  const d = await api('/api/incidents/pending');
+  const pending = d.pending || mockIncidents().filter(i=>i.status==='pending_approval');
+  document.getElementById('pendingCount').textContent = pending.length+' Pending';
+  const el = document.getElementById('pendingApprovalsList');
+  if(!pending.length){el.innerHTML='<div style="color:var(--muted);font-size:13px">No pending approvals ✓</div>';return;}
+  el.innerHTML = pending.map(inc=>`
+    <div class="incident-card">
+      <div class="incident-header"><div class="incident-title">${inc.title}</div><span class="risk-badge risk-${inc.risk_level}">${inc.risk_level.toUpperCase()}</span></div>
+      <div class="incident-body">${inc.description.substring(0,120)}...</div>
+      <div class="ai-rec"><div class="ai-rec-label">🤖 AI Recommendation</div><div class="ai-rec-text">${inc.ai_recommendation}</div></div>
+      <div class="incident-actions">
+        <button class="btn btn-approve btn-sm" onclick="quickApprove('${inc.id}')">✓ Approve</button>
+        <button class="btn btn-reject btn-sm" onclick="quickReject('${inc.id}')">✗ Reject</button>
+        <button class="why-ai-btn" onclick="showWhyAi('${inc.id}')">Why AI?</button>
+      </div>
+    </div>`).join('');
+}
+async function loadHotspotSummary() {
+  const d = await api('/api/hotspots');
+  const preds = d.predictions || mockHotspots();
+  const top = preds.filter(p=>['critical','high'].includes(p.risk_level)).slice(0,3);
+  const el = document.getElementById('hotspotSummaryList');
+  if(!top.length){el.innerHTML='<div style="color:var(--success)">✓ No critical hotspots</div>';return;}
+  el.innerHTML = top.map(h=>`
+    <div style="padding:8px 0;border-bottom:1px solid var(--border)">
+      <div style="display:flex;justify-content:space-between;margin-bottom:3px"><div style="font-size:13px;font-weight:700">${h.name}</div><span class="risk-badge risk-${h.risk_level}">${h.risk_score}/100</span></div>
+      <div style="font-size:11px;color:var(--muted)">${h.reasons[0]}</div>
+    </div>`).join('');
+}
+
+// ── INCIDENTS ──
+async function loadIncidents(filter) {
+  const ep = '/api/incidents' + (filter && filter!=='all' ? '?status='+filter : '');
+  const d = await api(ep);
+  const all = d.incidents || mockIncidents();
+  const incidents = (filter && filter!=='all') ? all.filter(i=>i.status===filter) : all;
+  const el = document.getElementById('incidentsList');
+  if(!incidents.length){el.innerHTML='<div style="color:var(--muted);text-align:center;padding:40px 0">No incidents found</div>';return;}
+  el.innerHTML = incidents.map(inc=>`
+    <div class="incident-card">
+      <div class="incident-header">
+        <div><div class="incident-title">${inc.title}</div><div style="font-size:11px;color:var(--muted);margin-top:2px">Ward: ${inc.ward_id} | Dept: ${inc.department}</div></div>
+        <div style="text-align:right"><span class="risk-badge risk-${inc.risk_level}">${inc.risk_level}</span><div style="font-size:10px;color:var(--muted);margin-top:4px">P${inc.priority}/5</div></div>
+      </div>
+      <div class="incident-body">${inc.description}</div>
+      ${inc.ai_recommendation?`<div class="ai-rec"><div class="ai-rec-label">🤖 AI Recommendation</div><div class="ai-rec-text">${inc.ai_recommendation}</div></div>`:''}
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+        ${inc.status==='pending_approval'?`<button class="btn btn-approve btn-sm" onclick="quickApprove('${inc.id}')">✓ Approve</button><button class="btn btn-reject btn-sm" onclick="quickReject('${inc.id}')">✗ Reject</button>`:`<span class="badge badge-${inc.status==='approved'?'success':inc.status==='completed'?'info':'warn'}">${inc.status.replace('_',' ').toUpperCase()}</span>`}
+        <button class="why-ai-btn" onclick="showWhyAi('${inc.id}')">Why AI?</button>
+      </div>
+    </div>`).join('');
+}
+function filterIncidents(s,btn){document.querySelectorAll('#page-incidents button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');loadIncidents(s);}
+async function quickApprove(id){await api('/api/incidents/'+id+'/approve',{method:'POST',body:JSON.stringify({officer_id:'officer_01',decision:'approve',reason:null})});loadIncidents();loadDashboard();}
+async function quickReject(id){await api('/api/incidents/'+id+'/approve',{method:'POST',body:JSON.stringify({officer_id:'officer_01',decision:'reject',reason:'Needs review'})});loadIncidents();loadDashboard();}
+
+// ── AGENTS ──
+async function loadAgents() {
+  const sd = await api('/api/agents/status');
+  const agents = sd.agents || mockAgentStatus();
+  document.getElementById('agentStatusGrid').innerHTML = agents.map(a=>`
+    <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)">
+      <div style="font-size:22px">${a.icon}</div>
+      <div style="flex:1"><div style="font-size:13px;font-weight:700">${a.name}</div><div style="font-size:11px;color:var(--muted)">${a.last_detail||a.last_action}</div></div>
+      <span class="badge badge-${a.status==='active'?'success':a.status==='waiting'?'warn':'info'}">${a.status}</span>
+    </div>`).join('');
+  const ad = await api('/api/agents/activity?limit=30');
+  const acts = ad.activities || mockAgentActivity();
+  document.getElementById('agentFullStream').innerHTML = acts.map(a=>`
+    <div class="agent-item">
+      <div class="agent-dot dot-${a.status}"></div>
+      <div class="agent-content"><div class="agent-name">${a.agent_name}</div><div class="agent-action">${a.action}</div><div class="agent-detail">${a.detail}</div></div>
+      <div class="agent-time">${timeAgo(a.timestamp)}</div>
+    </div>`).join('');
+}
+function refreshAgents(){loadAgents();}
+
+// ── ROUTES ──
+async function loadRoutes() {
+  const ward = document.getElementById('routeWardSelect').value;
+  const d = await api('/api/routes/optimize', {method:'POST', body:JSON.stringify({ward_id:ward,shift:'morning'})});
+  const routes = d.routes || mockRoutes();
+  const avgEff = routes.length ? (routes.reduce((s,r)=>s+r.efficiency_vs_baseline_pct,0)/routes.length).toFixed(1) : 0;
+  document.getElementById('routeEffBadge').textContent = '+'+avgEff+'% Efficiency';
+  document.getElementById('routesList').innerHTML = routes.map(r=>`
+    <div class="route-card">
+      <div class="route-header"><div style="font-size:14px;font-weight:700">${r.vehicle_registration} — ${r.ward_id}</div><span class="badge badge-${r.status==='proposed'?'warn':'success'}">${r.status}</span></div>
+      <div class="route-meta">
+        <div class="route-meta-item"><div class="route-meta-label">Distance</div><div class="route-meta-value">${r.total_distance_km}km</div></div>
+        <div class="route-meta-item"><div class="route-meta-label">Duration</div><div class="route-meta-value">${Math.floor(r.estimated_duration_min/60)}h ${r.estimated_duration_min%60}m</div></div>
+        <div class="route-meta-item"><div class="route-meta-label">Waste</div><div class="route-meta-value">${r.estimated_waste_kg}kg</div></div>
+        <div class="route-meta-item"><div class="route-meta-label">Capacity</div><div class="route-meta-value">${r.capacity_utilization_pct}%</div></div>
+        <div class="route-meta-item"><div class="route-meta-label">Stops</div><div class="route-meta-value">${r.stops.length}</div></div>
+        <div class="route-meta-item"><div class="route-meta-label">Gain</div><div class="route-meta-value" style="color:var(--accent)">+${r.efficiency_vs_baseline_pct}%</div></div>
+      </div>
+      <div class="route-stops">${r.stops.map(s=>`
+        <div class="route-stop">
+          <div class="stop-seq${s.priority>=2?' priority':''}">${s.sequence}</div>
+          <div class="stop-info"><div class="stop-name">${s.name}${s.priority>=2?' ⚠️':''}</div><div class="stop-detail">~${s.estimated_waste_kg}kg | Fill: ${s.fill_percent}% | ETA: ${s.estimated_arrival}</div></div>
+        </div>`).join('')}
+      </div>
+      ${r.ai_explanation?`<div class="route-explain"><div class="explain-label">🤖 Why This Route?</div><div class="explain-text">${r.ai_explanation}</div></div>`:''}
+    </div>`).join('');
+}
+
+// ── HOTSPOTS ──
+async function loadHotspots() {
+  const d = await api('/api/hotspots');
+  const preds = d.predictions || mockHotspots();
+  document.getElementById('hotspotDetailList').innerHTML = preds.map(h=>`
+    <div class="card" style="margin-bottom:12px">
+      <div class="card-header">
+        <div style="flex:1"><div style="font-size:13px;font-weight:700">${h.name}</div><div style="font-size:11px;color:var(--muted)">${h.ward_id}</div></div>
+        <span class="risk-badge risk-${h.risk_level}">${h.risk_score}/100</span>
+      </div>
+      <div class="card-body">
+        ${h.reasons.map(r=>`<div style="font-size:12px;margin-bottom:3px">• ${r}</div>`).join('')}
+        <div class="ai-rec" style="margin-top:10px"><div class="ai-rec-label">🤖 Recommendation</div><div class="ai-rec-text">${h.recommendation}</div></div>
+      </div>
+    </div>`).join('');
+}
+
+// ── COMPLIANCE ──
+async function loadCompliance() {
+  const d = await api('/api/compliance/scores');
+  const scores = d.scores || mockComplianceScores();
+  document.getElementById('complianceChart').innerHTML = scores.map(s=>`
+    <div class="chart-bar-row">
+      <div class="chart-bar-label">${s.ward_name}</div>
+      <div class="chart-bar-track"><div class="chart-bar-fill fill-${s.level==='critical'?'danger':s.level==='low'?'warn':s.level==='high'?'accent':'info'}" style="width:${s.score}%"></div></div>
+      <div class="chart-bar-value">${s.score.toFixed(1)}%</div>
+    </div>`).join('');
+}
+async function generateNudges() {
+  const d = await api('/api/compliance/ward_07/nudge/all', {method:'POST'});
+  const nudges = d.nudges || [{language:'en',message:'🌿 Swachh Bharat — Let us segregate together!\nBlue bin: Wet waste (food, vegetables)\nGreen bin: Dry waste (paper, plastic)\nTogether let\'s keep our ward clean! 🙏'},{language:'gu',message:'🌿 સ્વચ્છ ભારત — આપ ફેર ઉપયોગ કરો\nભૂરો ડબ્બો: ભીનો કચરો (શાક, ખોરાક)\nલીલો ડબ્બો: સૂકો કચરો (કાગળ, પ્લાસ્ટિક)\nસાથ મળી આપણો વોર્ડ સ્વચ્છ બનાવીએ! 🙏'},{language:'hi',message:'🌿 स्वच्छ भारत — साथ मिलकर बनाएं!\nनीला डब्बा: गीला कचरा (सब्जी, खाना)\nहरा डब्बा: सूखा कचरा (कागज, प्लास्टिक)\nआइए मिलकर अपना वार्ड साफ बनाएं! 🙏'}];
+  document.getElementById('nudgesList').innerHTML = nudges.map(n=>`
+    <div class="nudge-card"><div class="nudge-lang">${n.language.toUpperCase()} — Segregation Reminder</div><div class="nudge-text">${n.message}</div></div>`).join('');
+}
+
+// ── WHAT-IF ──
+function updateWhatIf() {
+  const wv = document.getElementById('wiWaste').value;
+  document.getElementById('wiWasteVal').textContent = (wv>0?'+':'')+wv+'%';
+  document.getElementById('wiVehiclesVal').textContent = document.getElementById('wiVehicles').value;
+  document.getElementById('wiDelayVal').textContent = document.getElementById('wiDelay').value+'h';
+  document.getElementById('wiSegVal').textContent = document.getElementById('wiSeg').value+'%';
+}
+async function runWhatIf() {
+  const scenario = {ward_id:document.getElementById('wiWard').value,waste_volume_change_pct:parseFloat(document.getElementById('wiWaste').value),vehicles_available:parseInt(document.getElementById('wiVehicles').value),collection_delay_hours:parseFloat(document.getElementById('wiDelay').value),segregation_rate_pct:parseFloat(document.getElementById('wiSeg').value)};
+  const d = await api('/api/simulation/whatif', {method:'POST', body:JSON.stringify(scenario)});
+  const rC = {'LOW':'accent','MEDIUM':'warn','HIGH':'warn','CRITICAL':'danger'};
+  document.getElementById('whatifResults').innerHTML = `
+    <div class="whatif-result">
+      <div style="font-size:13px;font-weight:700;margin-bottom:10px;color:var(--accent)">⚡ Simulation Results</div>
+      <div class="whatif-impact-row"><div class="impact-label">Route Distance Change</div><div class="impact-value impact-${(d.route_impact?.distance_change_pct||0)>0?'negative':'positive'}">${(d.route_impact?.distance_change_pct||0)>0?'+':''}${d.route_impact?.distance_change_pct||0}%</div></div>
+      <div class="whatif-impact-row"><div class="impact-label">Overflow Risk Level</div><div class="impact-value" style="color:var(--${rC[d.overflow_risk]||'warn'})">${d.overflow_risk||'MEDIUM'}</div></div>
+      <div class="whatif-impact-row"><div class="impact-label">Compliance Change</div><div class="impact-value impact-${(d.compliance_impact?.change_pct||0)<0?'negative':'positive'}">${(d.compliance_impact?.change_pct||0)>0?'+':''}${d.compliance_impact?.change_pct||0}%</div></div>
+      <div class="whatif-impact-row"><div class="impact-label">Complaint Backlog</div><div class="impact-value impact-negative">+${d.complaint_backlog_change_pct||0}%</div></div>
+      <div class="whatif-impact-row"><div class="impact-label">Ward Score Change</div><div class="impact-value impact-negative">${d.ward_score_change||0}</div></div>
+    </div>
+    <div style="margin-top:14px">
+      <div style="font-size:11px;color:var(--accent2);font-weight:700;text-transform:uppercase;margin-bottom:6px">🤖 Mitigation Steps</div>
+      ${(d.route_impact?.mitigation_steps||[]).map(s=>`<div style="font-size:12px;margin-bottom:4px">• ${s}</div>`).join('')||'<div style="font-size:12px;color:var(--muted)">No mitigation required for this scenario</div>'}
+    </div>
+    <div style="margin-top:10px;font-size:10px;color:var(--muted);text-align:center">DEMO SIMULATION — Estimates for illustration only</div>`;
+}
+
+// ── WARDS ──
+async function loadWards() {
+  const d = await api('/api/analytics/wards');
+  const wards = d.wards || mockWardAnalytics();
+  document.getElementById('wardCardsGrid').innerHTML = wards.map(w=>`
+    <div class="ward-card" onclick="showWardDetail('${w.ward_id}')">
+      <div class="ward-card-header">
+        <div class="ward-name">${w.ward_name}</div>
+        <div class="ward-score" style="color:${w.cleanliness_score>=70?'var(--accent)':w.cleanliness_score>=50?'var(--warn)':'var(--danger)'}">${w.cleanliness_score.toFixed(1)}</div>
+        <div class="ward-score-label">Cleanliness Score</div>
+      </div>
+      <div class="ward-stats">
+        <div class="ward-stat"><div class="ward-stat-label">Compliance</div><div class="ward-stat-value">${w.segregation_compliance_pct.toFixed(1)}%</div></div>
+        <div class="ward-stat"><div class="ward-stat-label">Hotspots</div><div class="ward-stat-value">${w.active_hotspots}</div></div>
+        <div class="ward-stat"><div class="ward-stat-label">Grievances</div><div class="ward-stat-value">${w.open_grievances}</div></div>
+        <div class="ward-stat"><div class="ward-stat-label">Waste kg</div><div class="ward-stat-value">${Math.round(w.total_waste_kg)}</div></div>
+      </div>
+    </div>`).join('');
+  showWardDetail(currentWardDetail);
+}
+async function showWardDetail(wardId) {
+  currentWardDetail = wardId;
+  const wd = await api('/api/analytics/'+wardId);
+  const ins = await api('/api/analytics/'+wardId+'/insights');
+  const w = (wd && wd.ward_id) ? wd : (mockWardAnalytics().find(x=>x.ward_id===wardId)||mockWardAnalytics()[0]);
+  const maxW = Math.max(...(w.trend_waste_7d||[1]));
+  document.getElementById('wardDetailBody').innerHTML = `
+    <div class="insight-grid">
+      <div class="insight-box"><div class="insight-q">What Happened?</div><div class="insight-a">${ins.what_happened||w.ai_what_happened||'Analysis in progress...'}</div></div>
+      <div class="insight-box"><div class="insight-q">Why?</div><div class="insight-a">${ins.why||w.ai_why||'Multiple factors contributing.'}</div></div>
+      <div class="insight-box"><div class="insight-q">What Should We Do?</div><div class="insight-a">${ins.recommendation||w.ai_recommendation||'See recommendations panel.'}</div></div>
+      <div class="insight-box"><div class="insight-q">If We Do Nothing?</div><div class="insight-a">${ins.do_nothing_impact||w.ai_do_nothing_impact||'Situation may deteriorate.'}</div></div>
+    </div>
+    <div style="margin-top:16px">
+      <div style="font-size:12px;font-weight:700;margin-bottom:6px;color:var(--muted)">7-Day Waste Volume Trend</div>
+      <div class="sparkline">${(w.trend_waste_7d||[]).map(v=>`<div class="spark-bar" style="background:var(--accent);height:${(v/maxW)*100}%"></div>`).join('')}</div>
+    </div>`;
+}
+
+// ── CIRCULAR ECONOMY ──
+async function loadCircular() {
+  const d = await api('/api/circular/ward_07');
+  const r = (d && d.ward_id) ? d : mockCircularReport();
+  document.getElementById('circularContent').innerHTML = `
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Current vs AI-Optimized Potential</div></div>
+        <div class="card-body">
+          <div class="ce-compare">
+            <div class="ce-box"><div class="ce-box-title">Current (Manual)</div>
+              <div class="ce-metric"><div>Recycling Rate</div><div class="ce-metric-value">${r.current_state?.recycling_rate_pct||18}%</div></div>
+              <div class="ce-metric"><div>Composting Rate</div><div class="ce-metric-value">${r.current_state?.composting_rate_pct||8}%</div></div>
+              <div class="ce-metric"><div>Landfill</div><div class="ce-metric-value">${Math.round(r.current_state?.landfill_kg||106560)}kg</div></div>
+            </div>
+            <div class="ce-box"><div class="ce-box-title">AI-Optimized Potential</div>
+              <div class="ce-metric"><div>Recycling Rate</div><div class="ce-metric-value" style="color:var(--accent)">${r.ai_optimized_potential?.recycling_rate_pct||42}%</div></div>
+              <div class="ce-metric"><div>Composting Rate</div><div class="ce-metric-value" style="color:var(--accent)">${r.ai_optimized_potential?.composting_rate_pct||35}%</div></div>
+              <div class="ce-metric"><div>Landfill</div><div class="ce-metric-value" style="color:var(--success)">${Math.round(r.ai_optimized_potential?.landfill_kg||33120)}kg</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">♻️ Recovery Opportunity</div></div>
+        <div class="card-body">
+          <div class="ce-metric" style="padding:8px 0;border-bottom:1px solid var(--border)"><div>Landfill Reduction</div><div class="ce-metric-value" style="color:var(--success)">${r.opportunity?.landfill_reduction_pct||65}%</div></div>
+          <div class="ce-metric" style="padding:8px 0;border-bottom:1px solid var(--border)"><div>CO₂ Saved (est.)</div><div class="ce-metric-value">${Math.round(r.opportunity?.co2_saved_kg_estimate||2430)} kg</div></div>
+          <div class="ce-metric" style="padding:8px 0"><div>Recovery Value (est.)</div><div class="ce-metric-value" style="color:var(--accent)">₹${Math.round(r.opportunity?.recovery_value_inr_estimate||84000).toLocaleString()}</div></div>
+          <div style="margin-top:12px;font-size:11px;color:var(--muted)">DEMO SIMULATION — All figures are estimates only. Not actual data.</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ── COMPLAINTS ──
+async function loadComplaints(filter) {
+  const ep = '/api/grievance/complaints' + (filter&&filter!=='all'?'?status='+filter:'');
+  const d = await api(ep);
+  const all = d.complaints || mockComplaints();
+  const complaints = (filter&&filter!=='all') ? all.filter(c=>c.status===filter) : all;
+  document.getElementById('complaintsList').innerHTML = complaints.map(c=>`
+    <div class="complaint-card">
+      <div class="complaint-header"><div class="complaint-ticket">${c.ticket_id}</div><span class="badge badge-${c.status==='open'?'warn':c.status==='resolved'?'success':'info'}">${c.status}</span></div>
+      <div class="complaint-type">${c.complaint_type.replace(/_/g,' ').toUpperCase()}</div>
+      <div class="complaint-text">${c.text_original}</div>
+      ${c.text_english&&c.language!=='en'?`<div style="font-size:11px;color:var(--muted);font-style:italic">→ ${c.text_english}</div>`:''}
+      <div class="complaint-meta">
+        <span class="meta-chip">${c.language.toUpperCase()}</span><span class="meta-chip">P${c.priority}/4</span>
+        <span class="meta-chip">${c.ward_id||'?'}</span>
+        ${c.cluster_id?'<span class="cluster-badge">⚠️ Clustered</span>':''}
+      </div>
+    </div>`).join('');
+  const cd = await api('/api/grievance/clusters');
+  const clusters = cd.clusters || mockClusters();
+  document.getElementById('clustersList').innerHTML = clusters.map(c=>`
+    <div style="background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.2);border-radius:8px;padding:12px;margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px"><div style="font-size:13px;font-weight:700">${c.complaint_ids.length} Complaints → 1 Incident</div><span class="badge badge-warn">P${c.priority}</span></div>
+      <div style="font-size:11px;color:var(--muted)">${c.ai_summary}</div>
+    </div>`).join('');
+}
+function filterComplaints(s,btn){document.querySelectorAll('#page-complaints button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');loadComplaints(s);}
+
+// ── CITIZEN PORTAL ──
+function initCitizenPortal() {
+  const types = [{id:'missed_collection',label:'🚛 Missed Collection'},{id:'overflowing_bin',label:'🗑️ Overflowing Bin'},{id:'garbage_dumping',label:'⚠️ Garbage Dumping'},{id:'vehicle_not_arrived',label:'🚫 Vehicle Not Arrived'},{id:'mixed_waste_collection',label:'♻️ Mixed Waste'},{id:'damaged_bin',label:'🛠️ Damaged Bin'},{id:'illegal_dumping',label:'🚨 Illegal Dumping'},{id:'sanitation_issue',label:'🧹 Sanitation'}];
+  document.getElementById('complaintTypeGrid').innerHTML = types.map(t=>`<div class="ctype-btn" onclick="selectType('${t.id}',this)">${t.label}</div>`).join('');
+}
+function selectType(id,btn){document.querySelectorAll('.ctype-btn').forEach(b=>b.classList.remove('selected'));btn.classList.add('selected');}
+function setLang(lang,btn){currentLang=lang;document.querySelectorAll('.lang-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
+async function submitGrievance() {
+  const text = document.getElementById('citizenText').value;
+  if(!text.trim()){alert('Please describe your issue');return;}
+  const payload = {text, location_description:document.getElementById('citizenLocation').value, citizen_phone:document.getElementById('citizenPhone').value, language:currentLang};
+  const d = await api('/api/grievance/submit', {method:'POST', body:JSON.stringify(payload)});
+  document.getElementById('ticketIdDisplay').textContent = d.ticket_id || 'TKT-2024-0099';
+  document.getElementById('ticketMsgDisplay').textContent = d.confirmation_message || 'Your complaint has been registered. Expected resolution: 4 hours. Ticket: '+(d.ticket_id||'TKT-2024-0099');
+  document.getElementById('ticketResult').style.display = 'block';
+  document.getElementById('citizenText').value = '';
+}
+async function trackTicket() {
+  const tid = document.getElementById('trackTicketId').value;
+  if(!tid) return;
+  const d = await api('/api/grievance/ticket/'+tid);
+  const el = document.getElementById('trackResult');
+  if(d.error){el.innerHTML='<div style="color:var(--danger);font-size:12px">Ticket not found</div>';return;}
+  el.innerHTML = `<div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px">
+    <div style="font-size:13px;font-weight:700;margin-bottom:4px">${d.ticket_id||tid}</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:8px">${(d.text_original||'').substring(0,100)}</div>
+    <span class="badge badge-${d.status==='resolved'?'success':'warn'}">${(d.status||'open').toUpperCase()}</span>
+  </div>`;
+}
+
+// ── SUPERVISOR ──
+async function loadSupervisor() {
+  document.getElementById('vehicleStatusList').innerHTML = mockVehicles().map(v=>`
+    <div class="card" style="margin-bottom:12px">
+      <div class="card-header"><div style="font-size:13px;font-weight:700">${v.registration}</div><span class="badge badge-${v.status==='available'?'success':v.status==='on_route'?'info':'warn'}">${v.status.replace('_',' ')}</span></div>
+      <div class="card-body" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px">
+        <div><span style="color:var(--muted)">Type:</span> ${v.vehicle_type}</div>
+        <div><span style="color:var(--muted)">Capacity:</span> ${v.capacity_kg}kg</div>
+        <div><span style="color:var(--muted)">Fuel:</span> ${v.fuel_level_pct}%</div>
+        <div><span style="color:var(--muted)">Wards:</span> ${v.assigned_ward_ids.join(', ')}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ── HERO DEMO ──
+async function loadDemo() {
+  const steps = [{title:'📊 Problem Detected',detail:'Ward 7: Waste +17% over 7 days. Compliance 49.2% (↓11%). 2 critical hotspots. 3 overflow complaints.'},{title:'📨 Grievance Agent: 3 Complaints',detail:'Gujarati, English, Hindi detected. Auto-translated. Classified as overflowing_bin priority 4.'},{title:'🔗 Duplicate Clustering',detail:'3 complaints within 400m / 2h → 1 unified incident. Priority CRITICAL. 1 operational task (not 3).'},{title:'🔮 Hotspot Prediction',detail:'Bapunagar Market: Risk 94.2/100. Overflow now. Weekend surge +40%. 18h since last collection.'},{title:'🗺️ Route Optimization',detail:'VEH-01 (2000kg, 85% fuel) assigned. 6 stops optimized. Distance −18%. Priority stops first.'},{title:'🟡 Human Approval Required',detail:'HIGH-IMPACT action pending. Officer Priya Sharma notified. SLA: 58 minutes remaining.'},{title:'✅ Officer Approves',detail:'Emergency dispatch authorized. Compliance officer deployed. Nudges queued for 18,600 residents.'},{title:'🚛 Vehicle Dispatched',detail:'GJ-01-WM-0001 en route. ETA Bapunagar Market: 12 minutes. Real-time tracking active.'},{title:'📲 Citizens Notified',detail:'3 reporters notified in GU/EN/HI. Ticket resolved. SLA: MET ✓. Avg resolution: 1h 47m.'},{title:'📈 Analytics Updated',detail:'Ward 7 score: 52.4 → 61.8. Circular economy opportunity logged. All agents in standby.'}];
+  document.getElementById('demoFlow').innerHTML = steps.map((s,i)=>`
+    <div class="demo-step">
+      <div class="step-connector">
+        <div class="step-dot pending" id="step-dot-${i}"></div>
+        ${i<steps.length-1?'<div class="step-line"></div>':''}
+      </div>
+      <div class="step-content"><div class="step-title">${s.title}</div><div class="step-detail">${s.detail}</div></div>
+    </div>`).join('');
+  document.getElementById('impactComparison').innerHTML = `
+    <div class="chart-bar-group">
+      ${[{label:'Route Efficiency',val:82,change:'−18%',color:'accent'},{label:'Missed Collections',val:38,change:'−62%',color:'success'},{label:'Resolution Time',val:60,change:'−40%',color:'success'},{label:'Overflow Incidents',val:45,change:'−55%',color:'success'},{label:'Segregation Compliance',val:100,change:'+22%',color:'accent'},{label:'Recycling Rate',val:58,change:'+38%',color:'purple'}].map(m=>`
+        <div class="chart-bar-row">
+          <div class="chart-bar-label">${m.label}</div>
+          <div class="chart-bar-track"><div class="chart-bar-fill fill-${m.color}" style="width:${Math.min(m.val,100)}%"></div></div>
+          <div class="chart-bar-value" style="color:var(--${m.color})">${m.change}</div>
+        </div>`).join('')}
+    </div>
+    <div style="margin-top:12px;font-size:10px;color:var(--muted);text-align:center">DEMO SIMULATION — Estimated improvements vs manual baseline</div>`;
+}
+async function runHeroDemo() {
+  const btn = document.getElementById('demoBtn');
+  if(btn){btn.disabled=true;btn.textContent='⏳ Running Demo...';}
+  showPage('demo');
+  await new Promise(r=>setTimeout(r,300));
+  const steps = document.querySelectorAll('.step-dot');
+  for(let i=0;i<steps.length;i++) {
+    await new Promise(r=>setTimeout(r,750));
+    steps[i].classList.remove('pending');
+    steps[i].classList.add('active');
+    await new Promise(r=>setTimeout(r,550));
+    steps[i].classList.remove('active');
+    steps[i].classList.add('done');
+  }
+  if(btn){btn.disabled=false;btn.textContent='↻ Run Again';}
+}
+
+// ── WHY AI ──
+function showWhyAi(incId) {
+  document.getElementById('whyAiContent').innerHTML = `
+    <div class="rationale-section">
+      <div class="rationale-label">Data Considered</div>
+      <ul class="rationale-list">
+        <li>3 citizen complaints within 500m radius / 2h window</li>
+        <li>Collection point fill level: 105% (confirmed overflow)</li>
+        <li>Historical waste: +32% above baseline (weekend market activity)</li>
+        <li>Vehicle VEH-01: 85% fuel, 0.4km proximity, 2000kg capacity</li>
+        <li>SLA requirement: 2 hours for critical overflow incidents</li>
+      </ul>
+    </div>
+    <div class="rationale-section">
+      <div class="rationale-label">Important Factors</div>
+      <ul class="rationale-list">
+        <li>Public health risk from prolonged overflow (rats, disease vectors)</li>
+        <li>Weekend market amplification: +40% waste generation</li>
+        <li>3 independent complaints → high confidence of actual overflow</li>
+        <li>VEH-01 optimal: capacity + proximity + fuel</li>
+      </ul>
+    </div>
+    <div class="rationale-section">
+      <div class="rationale-label">Constraints Applied</div>
+      <ul class="rationale-list">
+        <li>2h SLA deadline (58 min remaining at time of recommendation)</li>
+        <li>Vehicle must maintain >50% fuel post-task</li>
+        <li>High-impact action requires human approval (HITL gate)</li>
+        <li>LLM cannot directly execute dispatch — controlled tool required</li>
+      </ul>
+    </div>
+    <div class="confidence-bar">
+      <span class="conf-label">AI Confidence:</span>
+      <span class="conf-pct">88%</span>
+      <div class="progress-bar" style="flex:1"><div class="progress-fill fill-accent" style="width:88%"></div></div>
+    </div>
+    <div style="margin-top:12px;font-size:11px;color:var(--muted)">Expected Result: Overflow resolved in 1-2 hours. All 3 complainants notified. SLA met. Ward score improvement expected.</div>`;
+  openModal('whyAiModal');
+}
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function doApproval(decision){if(currentApprovalIncident)quickApprove(currentApprovalIncident);closeModal('approvalModal');}
+
+// ── MOCK DATA ──
+function mockHotspots(){return [{id:'hot_001',ward_id:'ward_07',name:'Bapunagar Market Area',risk_level:'critical',risk_score:94.2,reasons:['Bin OVERFLOWING at 105% capacity','3 complaints in 2 hours','Weekend — market activity +40%','Last collection 18h ago (delayed)','No scheduled collection next 3h'],recommendation:'Emergency dispatch VEH-01 immediately. Schedule additional evening collection 6-8 PM. Notify Market Authority.'},{id:'hot_002',ward_id:'ward_07',name:'Shiv Shakti Society',risk_level:'high',risk_score:78.5,reasons:['Bin at 92% capacity','2 missed collection complaints','3-day collection gap reported','Segregation compliance: 41% (low)'],recommendation:'Priority collection dispatch + compliance officer visit + educational nudge to residents.'},{id:'hot_003',ward_id:'ward_12',name:'Vishwakarma Nagar',risk_level:'medium',risk_score:56.3,reasons:['Bin at 81%','Compliance declining -11% this week'],recommendation:'Schedule collection within 6 hours + segregation reminder.'}];}
+function mockIncidents(){return [{id:'inc_001',title:'Missed Collection — Ward 7 Residential',description:'2 complaints from Shiv Shakti Society and Ramji Nagar. Vehicle VEH-02 appears to have skipped these stops.',ward_id:'ward_07',priority:4,risk_level:'high',department:'Solid Waste Collection',status:'pending_approval',sla_hours:4,ai_recommendation:'Dispatch VEH-02 for immediate makeup collection at Shiv Shakti and Ramji Nagar.',ai_rationale:'Two adjacent complaints in 600m radius suggest route gap. VEH-02 has 70% fuel, 35% capacity used.'},{id:'inc_002',title:'CRITICAL: Bapunagar Market Overflow — 3 Complaints',description:'3 complaints in 2 hours confirm bin overflow at Bapunagar Market. Bin 105% capacity. Weekend surge.',ward_id:'ward_07',priority:5,risk_level:'critical',department:'Solid Waste Collection',status:'pending_approval',sla_hours:2,ai_recommendation:'Emergency dispatch VEH-01 (large, 85% fuel). Add VEH-03 backup if insufficient. Notify Market Area authorities.',ai_rationale:'Overflow confirmed. 3 complaints in 400m. Public health risk. VEH-01 optimal due to proximity and capacity.'},{id:'inc_003',title:'Hazardous Waste — Ward 12 Industrial Zone',description:'Illegal roadside dumping of industrial/hazardous waste in Ward 12 industrial area.',ward_id:'ward_12',priority:5,risk_level:'critical',department:'Emergency/High Priority',status:'approved',sla_hours:2,ai_recommendation:'Dispatch specialized hazardous waste team. Cordon area. Notify pollution control board.',ai_rationale:'Hazardous material on public road requires specialized handling. Immediate public health risk.'}];}
+function mockAgentActivity(){const n=Date.now();return [{agent_name:'Route Optimization Agent',action:'Routes Generated',detail:'Ward 7: 1 optimized route. 6 stops. +18% efficiency. Priority: Bapunagar Market first.',status:'completed',timestamp:new Date(n-300000).toISOString()},{agent_name:'Predictive Hotspot Agent',action:'Hotspot Analysis Complete',detail:'Ward 7: CRITICAL (94.2) Bapunagar Market, HIGH (78.5) Shiv Shakti Society.',status:'completed',timestamp:new Date(n-600000).toISOString()},{agent_name:'Grievance Intake Agent',action:'Complaints Clustered',detail:'[clust_002] 3 overflowing bin complaints → 1 incident. Priority escalated to CRITICAL.',status:'completed',timestamp:new Date(n-900000).toISOString()},{agent_name:'Municipal Routing Agent',action:'Awaiting Officer Approval',detail:'Incident inc_002 requires authorization. SLA deadline in 58 min. Officer Priya Sharma notified.',status:'waiting',timestamp:new Date(n-1200000).toISOString()},{agent_name:'Segregation Compliance Agent',action:'Compliance Alert Issued',detail:'Ward 7: 49.2% (↓11% this week). Multilingual nudges queued for 18,600 residents.',status:'active',timestamp:new Date(n-1500000).toISOString()},{agent_name:'Ward Analytics Agent',action:'Insights Generated',detail:'Ward 7 AI analysis: What/Why/Recommend/Do-Nothing impact updated.',status:'completed',timestamp:new Date(n-1800000).toISOString()}];}
+function mockAgentStatus(){return [{id:'agent_route',name:'Route Optimization Agent',icon:'🗺️',status:'active',last_action:'Routes Generated',last_detail:'1 route optimized, +18% efficiency'},{id:'agent_compliance',name:'Segregation Compliance Agent',icon:'♻️',status:'active',last_action:'Compliance Alert',last_detail:'Ward 7: 49.2% (declining)'},{id:'agent_grievance',name:'Grievance Intake Agent',icon:'📨',status:'active',last_action:'Clustering Active',last_detail:'3 complaints → 1 incident'},{id:'agent_routing',name:'Municipal Routing Agent',icon:'🏛️',status:'waiting',last_action:'Awaiting Approval',last_detail:'2 incidents pending authorization'},{id:'agent_hotspot',name:'Predictive Hotspot Agent',icon:'🔮',status:'active',last_action:'Analysis Complete',last_detail:'3 hotspots: 1 critical, 2 high'},{id:'agent_analytics',name:'Ward Analytics Agent',icon:'📊',status:'active',last_action:'Insights Updated',last_detail:'7 wards refreshed'},{id:'agent_circular',name:'Circular Economy Agent',icon:'🌿',status:'idle',last_action:'Standby',last_detail:'Ready for circular economy analysis'}];}
+function mockRoutes(){return [{id:'route_ward_07_veh_01',vehicle_id:'veh_01',vehicle_registration:'GJ-01-WM-0001',ward_id:'ward_07',shift:'morning',stops:[{sequence:1,collection_point_id:'cp_704',name:'Bapunagar Market (CRITICAL)',estimated_waste_kg:525,priority:3,estimated_arrival:'06:15',fill_percent:105},{sequence:2,collection_point_id:'cp_702',name:'Shiv Shakti Main Gate',estimated_waste_kg:230,priority:3,estimated_arrival:'06:38',fill_percent:92},{sequence:3,collection_point_id:'cp_701',name:'Ramji Nagar Bin Cluster',estimated_waste_kg:174,priority:2,estimated_arrival:'07:02',fill_percent:87},{sequence:4,collection_point_id:'cp_705',name:'Krishna Park Station',estimated_waste_kg:124,priority:2,estimated_arrival:'07:24',fill_percent:62},{sequence:5,collection_point_id:'cp_703',name:'Anand Nagar CHS',estimated_waste_kg:68,priority:1,estimated_arrival:'07:45',fill_percent:45},{sequence:6,collection_point_id:'cp_706',name:'Ward 7 Transfer Station',estimated_waste_kg:780,priority:2,estimated_arrival:'08:12',fill_percent:78}],total_distance_km:14.8,baseline_distance_km:18.1,estimated_duration_min:200,estimated_waste_kg:1901,vehicle_capacity_kg:2000,capacity_utilization_pct:95.1,priority_stops:4,status:'proposed',efficiency_vs_baseline_pct:18.2,ai_explanation:'This optimized route services 2 critical overflow locations first (Bapunagar Market 105%, Shiv Shakti 92%), reducing total distance by 18% vs standard sequential routing. Vehicle VEH-01 capacity utilization: 95.1%. Avoids peak traffic on SG Highway between 8-10 AM. Expected completion: 3h 20min covering all 6 collection points.'}];}
+function mockComplianceScores(){return [{ward_id:'ward_07',ward_name:'Ward 7 - Bapunagar',score:49.2,level:'low',trend:'declining'},{ward_id:'ward_12',ward_name:'Ward 12 - Gomtipur',score:61.4,level:'medium',trend:'declining'},{ward_id:'ward_05',ward_name:'Ward 5 - Naranpura',score:79.6,level:'high',trend:'stable'},{ward_id:'ward_01',ward_name:'Ward 1 - Sabarmati',score:85.3,level:'high',trend:'improving'},{ward_id:'ward_10',ward_name:'Ward 10 - Maninagar',score:67.2,level:'medium',trend:'stable'}];}
+function mockWardAnalytics(){return [{ward_id:'ward_07',ward_name:'Ward 7 - Bapunagar',total_waste_kg:4820,segregation_compliance_pct:49.2,cleanliness_score:52.4,open_grievances:5,active_hotspots:2,trend_waste_7d:[4120,4350,4180,4480,4620,4710,4820],ai_what_happened:'Ward 7 compliance fell from 60.1% to 49.2% in 7 days. Missed collections rose from 3 to 7. Bapunagar Market overflow confirmed with 3 citizen complaints in 2 hours.',ai_why:'Weekend market activity generated 32% excess waste. Vehicle VEH-02 skipped 2 collection points. Shiv Shakti Society has 41% compliance — inadequate awareness.',ai_recommendation:'1) Emergency dispatch to Bapunagar Market. 2) Reallocate VEH-01 for evening 6-8 PM run. 3) Deploy compliance officer to Shiv Shakti Society. 4) Send multilingual nudges to all Ward 7 residents.',ai_do_nothing_impact:'Bapunagar Market overflow will persist 12+ hours. Compliance likely drops to ~42%. 3 additional incidents expected. Public health complaint risk increases.'},{ward_id:'ward_12',ward_name:'Ward 12 - Gomtipur',total_waste_kg:3920,segregation_compliance_pct:61.4,cleanliness_score:63.8,open_grievances:3,active_hotspots:1,trend_waste_7d:[3620,3750,3680,3820,3880,3910,3920],ai_what_happened:'Ward 12 compliance declined 8% this week. One hazardous waste illegal dump in industrial zone.',ai_why:'Industrial zone lacks compliance monitoring. Two residential societies showing declining wet/dry separation.',ai_recommendation:'Deploy inspection to industrial zone. Issue compliance notice to Laxmipura and Vishwakarma Nagar societies.',ai_do_nothing_impact:'Hazardous incident escalates. Compliance falls below 55% within 2 weeks.'},{ward_id:'ward_05',ward_name:'Ward 5 - Naranpura',total_waste_kg:3180,segregation_compliance_pct:79.6,cleanliness_score:81.5,open_grievances:1,active_hotspots:0,trend_waste_7d:[3050,3120,3080,3150,3160,3170,3180],ai_what_happened:'Ward 5 maintained excellent compliance (79.6%). Only 1 missed collection this week.',ai_why:'Active RWA engagement and regular door-to-door awareness drives are effective.',ai_recommendation:'Continue current practices. Use Ward 5 as model for low-compliance wards.',ai_do_nothing_impact:'Performance will remain stable.'}];}
+function mockCircularReport(){return {ward_id:'ward_07',total_waste_kg:144000,current_state:{recycling_rate_pct:18,composting_rate_pct:8,landfill_kg:106560},ai_optimized_potential:{recycling_rate_pct:42,composting_rate_pct:35,landfill_kg:33120},opportunity:{landfill_reduction_pct:68.9,co2_saved_kg_estimate:2430,recovery_value_inr_estimate:84000}};}
+function mockComplaints(){return [{id:'cmp_001',ticket_id:'TKT-2024-0001',text_original:'આજે અમારા વિસ્તારમાં કચરો લેવા ગાડી આવી નથી.',text_english:'Garbage collection vehicle has not come to our area today.',language:'gu',complaint_type:'missed_collection',ward_id:'ward_07',status:'clustered',priority:3,created_at:new Date(Date.now()-7200000).toISOString()},{id:'cmp_002',ticket_id:'TKT-2024-0002',text_original:'Garbage bin near Shiv Shakti Society is overflowing since yesterday.',text_english:'Garbage bin near Shiv Shakti Society is overflowing since yesterday.',language:'en',complaint_type:'overflowing_bin',ward_id:'ward_07',status:'clustered',priority:4,cluster_id:'clust_002',created_at:new Date(Date.now()-10800000).toISOString()},{id:'cmp_003',ticket_id:'TKT-2024-0003',text_original:'बापूनगर मार्केट के पास कूड़ा बहुत ज्यादा हो गया है।',text_english:'There is too much garbage near Bapunagar Market.',language:'hi',complaint_type:'overflowing_bin',ward_id:'ward_07',status:'clustered',priority:4,cluster_id:'clust_002',created_at:new Date(Date.now()-5400000).toISOString()},{id:'cmp_004',ticket_id:'TKT-2024-0004',text_original:'Kachranu gaadi last 3 din thi aavi nathi - Shiv Shakti Society.',text_english:'Garbage vehicle has not come for last 3 days.',language:'gu',complaint_type:'missed_collection',ward_id:'ward_07',status:'open',priority:3,created_at:new Date(Date.now()-14400000).toISOString()},{id:'cmp_005',ticket_id:'TKT-2024-0005',text_original:'Ward 12 industrial area has hazardous waste dumped on roadside.',text_english:'Ward 12 industrial area has hazardous waste dumped on roadside.',language:'en',complaint_type:'illegal_dumping',ward_id:'ward_12',status:'assigned',priority:4,created_at:new Date(Date.now()-18000000).toISOString()}];}
+function mockClusters(){return [{id:'clust_002',complaint_ids:['cmp_002','cmp_003','cmp_006'],complaint_type:'overflowing_bin',ward_id:'ward_07',priority:5,status:'open',ai_summary:'3 overflowing bin complaints clustered within 400m of Bapunagar Market (2h window). AI detected systematic overflow. Unified CRITICAL incident created. 3 independent complainants → 1 operational response.'}];}
+function mockVehicles(){return [{id:'veh_01',registration:'GJ-01-WM-0001',vehicle_type:'large',capacity_kg:2000,assigned_ward_ids:['ward_07'],status:'available',fuel_level_pct:85},{id:'veh_02',registration:'GJ-01-WM-0002',vehicle_type:'standard',capacity_kg:1200,assigned_ward_ids:['ward_07'],status:'on_route',fuel_level_pct:70},{id:'veh_03',registration:'GJ-01-WM-0003',vehicle_type:'compact',capacity_kg:600,assigned_ward_ids:['ward_07','ward_12'],status:'on_route',fuel_level_pct:90},{id:'veh_04',registration:'GJ-01-WM-0004',vehicle_type:'large',capacity_kg:2000,assigned_ward_ids:['ward_12'],status:'available',fuel_level_pct:60},{id:'veh_06',registration:'GJ-01-WM-0006',vehicle_type:'standard',capacity_kg:1200,assigned_ward_ids:['ward_05'],status:'available',fuel_level_pct:80},{id:'veh_07',registration:'GJ-01-WM-0007',vehicle_type:'compact',capacity_kg:600,assigned_ward_ids:['ward_01'],status:'maintenance',fuel_level_pct:0}];}
+function mockWhatIfResult(){return {route_impact:{distance_change_pct:22,overflow_risk:'HIGH',mitigation_steps:['Dispatch additional collection vehicle to Ward 7','Schedule evening secondary run 6–8 PM','Prioritize high-fill collection points in morning route','Issue pre-emptive overflow alert to Ward 7 residents']},compliance_impact:{change_pct:-8.5},overflow_risk:'HIGH',complaint_backlog_change_pct:36,ward_score_change:-12};}
+
+// ── INIT ──
+window.onload = function() {
+  console.log('♻️ SWACHH-AI COMMAND | Predict. Act. Verify. Optimize. | v1.0.0');
+  loadDashboard();
+  setInterval(function(){ if(document.querySelector('#page-dashboard.active')) loadAgentActivityFeed(); }, 12000);
+};
+</script>
+</body>
+</html>
